@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.hermes/
+runs/
+logs/
+*.log
+browser-profile/
+.worktrees/
+__pycache__/
+.DS_Store
