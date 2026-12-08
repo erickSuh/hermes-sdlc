@@ -5,6 +5,7 @@
 #   scripts/install.sh              install what is missing (asks before each change)
 #   scripts/install.sh --check      only report, change nothing
 #   scripts/install.sh --with-spike also install the M3 approval test plugin
+#   scripts/install.sh --with-rules also add the working rules to ~/.hermes/SOUL.md
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,13 +13,15 @@ HERMES_URL="https://hermes-agent.nousresearch.com/install.sh"
 HERMES_DIR="$HOME/.hermes"
 CHECK=0
 SPIKE=0
+RULES=0
 TODO=0
 
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK=1 ;;
     --with-spike) SPIKE=1 ;;
-    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
+    --with-rules) RULES=1 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -116,6 +119,26 @@ if [ "$SPIKE" -eq 1 ]; then
     ok "plugin enabled; restart the gateway, then follow spike/README.md"
   else
     todo "plugin not installed"
+  fi
+fi
+
+if [ "$RULES" -eq 1 ]; then
+  echo "6. Working rules (plan approval and testing evidence)"
+  soul="$HERMES_DIR/SOUL.md"
+  if confirm "Add or update the rules in $soul?"; then
+    mkdir -p "$HERMES_DIR"
+    touch "$soul"
+    if grep -q "sdlc-rules:start" "$soul" && ! grep -q "sdlc-rules:end" "$soul"; then
+      todo "$soul has a broken rules block; fix it by hand"
+    else
+      cp "$soul" "$soul.bak"
+      # keep everything outside the old block, then append the current one
+      awk '/sdlc-rules:start/ {skip=1} !skip {print} /sdlc-rules:end/ {skip=0}' "$soul.bak" > "$soul"
+      cat "$REPO/hermes/soul-rules.md" >> "$soul"
+      ok "rules added (previous file saved as SOUL.md.bak); restart the gateway"
+    fi
+  else
+    todo "rules not added"
   fi
 fi
 

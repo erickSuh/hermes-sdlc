@@ -8,15 +8,15 @@ flowchart TD
     B --> C[Plan: steps, dependencies, files]
     C --> D{Plan judge}
     D -- "fail, up to 2 revisions" --> C
-    D -- "pass, or limit reached" --> E{"Gate 1: you approve"}
+    D -- "pass, or limit reached" --> E{"Gate 1: you get the plan file<br/>and approve"}
     E -- comment --> C
     E -- cancel --> X[Stop]
-    E -- approve --> F["Execute in parallel waves<br/>Gate 2 on risky actions"]
+    E -- implement --> F["Execute in parallel waves<br/>Gate 2 on risky actions"]
     F --> G[Merge]
     G --> H{Code judge}
     H -- "fail, up to 2 fixes" --> F
     H -- "still failing" --> Y[Stop and ask you]
-    H -- pass --> I[Verify and report with version]
+    H -- pass --> I["Verify and report:<br/>evidence and version"]
     I --> J["Push or PR, only after approval"]
 ```
 

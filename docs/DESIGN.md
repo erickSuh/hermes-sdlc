@@ -1,4 +1,4 @@
-# Design (version 0.4.0)
+# Design (version 0.5.0)
 
 ## Flow
 
@@ -7,15 +7,28 @@
 | Intake | Turns the Slack message into a task with acceptance criteria | Criteria written |
 | Plan | Steps, dependencies, parallel lanes | Plan written |
 | Plan judge | Checks the plan against the criteria | Pass, or revision limit reached |
-| Gate 1 | Human approves, comments or cancels | Approved |
+| Gate 1 | Sends the plan file to Slack; human replies implement, comments or cancels | Approved |
 | Execute | Runs lanes; risky actions wait at Gate 2 | All steps done |
 | Merge | Joins the lane worktrees | Clean merge |
 | Code judge | Reviews diff and test results only | Pass |
-| Verify and report | Checks the result, reports with the version | Report sent |
+| Verify and report | Checks the result, sends testing evidence and the version | Report and evidence sent |
 
 ## Plan format
 
 Each step has `id`, `depends_on`, `files`, `done_when`. Two steps run in parallel only if neither depends on the other, directly or indirectly, and they share no files.
+
+## Plan file and approval
+
+- Each plan sent to the human is a file: `plan-v1.md`, `plan-v2.md`, and so on. It includes open judge comments.
+- Nothing is implemented before the human approves that exact file. The approval is stored with the file's hash.
+- If the plan changes for any reason, including during implementation, the new file is sent and approval is asked again.
+
+## Testing evidence
+
+- Sent by default, without being asked, as `evidence.md` plus screenshots for web or screen results.
+- For each acceptance criterion: what was run or checked, the real output, pass or fail.
+- Untested items say "not tested" and why. A criterion with no evidence is not reported as done.
+- No keys, tokens or `.env` contents in evidence.
 
 ## Judges
 

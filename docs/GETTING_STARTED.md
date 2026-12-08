@@ -60,6 +60,14 @@ scripts/install.sh --with-spike
 
 Restart the gateway, then follow [spike/README.md](../spike/README.md).
 
+## 6. Working rules
+
+```bash
+scripts/install.sh --with-rules
+```
+
+Restart the gateway and send `/new` in Slack. Hermes should then send a plan file and wait for `implement` before changing anything, and send testing evidence. These are instructions to the model, not an enforced gate.
+
 ## Working on this project
 
 ```bash

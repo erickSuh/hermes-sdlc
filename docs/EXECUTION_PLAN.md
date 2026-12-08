@@ -1,4 +1,4 @@
-# Execution plan (version 0.4.0)
+# Execution plan (version 0.5.0)
 
 "You" means a human step, because it involves accounts, keys or installing software.
 
@@ -48,7 +48,7 @@ If M3.2 fails: the worker marks its card blocked, the pipeline posts the questio
 | M5.1 Intake produces criteria | M4.A | Criteria saved in task state |
 | M5.2 Plan with `depends_on` and `files`, with a validator | M5.1 | Invalid parallel plans are rejected |
 | M5.3 Plan judge loop | M5.2, M4.B | Test: forced fails stop after 2 revisions |
-| M5.4 Gate 1 in Slack | M5.3 | Approve, comment and cancel all work |
+| M5.4 Gate 1 in Slack | M5.3 | The plan file arrives; implement, comment and cancel work; a changed plan asks again |
 
 ## M6. Execute
 
@@ -62,7 +62,7 @@ If M3.2 fails: the worker marks its card blocked, the pipeline posts the questio
 | Step | Depends on | Done when |
 |---|---|---|
 | M7.1 Code judge loop | M6.2 | Test: forced fails stop after 2 fixes, nothing pushed |
-| M7.2 Verify and report with version | M7.1 | Report shows result, version and cost |
+| M7.2 Verify and report with version | M7.1 | Report shows result, version and cost, with evidence files attached |
 | M7.3 Push or PR behind approval | M7.2 | Denying it leaves the remote unchanged |
 
 ## M8. Browser (can start after M5; parallel with M6 and M7)
