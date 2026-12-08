@@ -1,6 +1,6 @@
 # Hermes SDLC
 
-**Version 0.4.0** (design and plan; no pipeline code yet)
+**Version 0.4.0** (early build: core pieces written, not yet connected to Hermes)
 
 A Slack-controlled software development life cycle that runs tasks on a Mac with [Hermes Agent](https://github.com/NousResearch/hermes-agent): code, computer chores and web tasks.
 
@@ -9,6 +9,9 @@ Flow: intake, plan, plan judge, Gate 1 (human), parallel execution with Gate 2 (
 | File | What it holds |
 |---|---|
 | `STATE.md` | Where the build is. Read it first. |
+| `docs/GETTING_STARTED.md` | Install, connect and run |
+| `docs/DIAGRAMS.md` | Pipeline, components, checkpoints, approval gate |
+| `scripts/install.sh` | macOS setup (`--check` changes nothing) |
 | `docs/DESIGN.md` | The rules of the pipeline |
 | `docs/EXECUTION_PLAN.md` | Milestones, steps and parallel lanes |
 | `AGENTS.md` | Rules for any agent working in this repo |

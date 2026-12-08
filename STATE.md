@@ -16,6 +16,8 @@
 ## Started, no result yet
 - (none)
 
+- Startup guide, diagrams and `scripts/install.sh` (dry runs with stand-in commands only; not yet run on the Mac)
+
 ## Next action
 - M2.2 to M2.4 on Erick's own macOS user, gateway in the foreground (human step)
 - Then the M3 tests in `spike/README.md`
