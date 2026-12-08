@@ -22,6 +22,8 @@
 
 Download the Hermes install script and read it before running it.
 
+For testing, M2.1 and M2.5 are deferred: run on your own user with `hermes gateway` in the foreground. Both must be done before M6.
+
 ## M3. Approval spike (go / no-go)
 
 | Step | Who | Depends on | Done when |
