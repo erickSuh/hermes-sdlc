@@ -31,12 +31,14 @@ scripts/install.sh            # asks before each change
 
 If you already have the folder, skip the clone.
 
+The script also offers to set `approvals.mode` to `manual`: Hermes defaults to `smart`, which approves some commands by itself.
+
 The script installs `gitleaks`, turns on the secret-scanning git hooks, and offers to download the Hermes installer so you can read it before running it. It never asks for or stores keys. Lines marked `[todo]` are what is left.
 
 | Option | Effect |
 |---|---|
 | `--check` | Report only |
-| `--with-rules` | Also add the working rules (step 5) |
+| `--with-rules` | Also add the working rules (step 5). Needs an existing `~/.hermes/SOUL.md` |
 | `--with-spike` | Also install the approval test plugin (step 6) |
 | `--help` | Show the options |
 
@@ -45,6 +47,7 @@ The script installs `gitleaks`, turns on the secret-scanning git hooks, and offe
 ```bash
 hermes setup      # choose Anthropic, then the API key option
 chmod 600 ~/.hermes/.env
+hermes config set approvals.mode manual
 hermes doctor
 hermes chat
 ```
@@ -66,7 +69,7 @@ pbcopy < ~/.hermes/slack-manifest.json    # copies it to the clipboard
 4. In the left menu, open **Install App** and install it to your workspace.
 5. Open **Socket Mode** and check that it is on.
 
-Recommended: in **App Manifest**, delete the `/yolo` and `/approvals` commands and save. They can switch approval prompts off from Slack. Whether Hermes still accepts them as typed text has not been tested.
+Recommended: in **App Manifest**, delete the `/yolo` and `/approvals` commands and save. They can switch approval prompts off from Slack. This only removes them from the menu: Hermes still accepts them typed as `!yolo`. Only you can send them, so never do.
 
 ### 3.2 Collect three values
 

@@ -44,7 +44,7 @@ steps = [
 waves(steps)   # [['api', 'ui'], ['docs']]
 ```
 
-- Every step needs `id`, `depends_on`, `files`, `done_when`.
+- Every step needs `id`, `depends_on`, `files`, `done_when`. An `id` uses only letters, digits, `_` and `-`.
 - Paths are relative to the workspace. Absolute paths, `..` and `*` are rejected.
 - Steps that share a file or folder never run together. A step with no files runs alone.
 - Raises `PlanError` for unknown or circular dependencies.
@@ -66,7 +66,7 @@ A judge must answer with JSON:
 from sdlc.state import TaskState
 
 task = TaskState("demo-1", root="/tmp/runs")     # default root: ~/sdlc/runs
-task.create("0.5.0", "Print the date", ["c1"])
+task.create("0.6.0", "Print the date", ["c1"])
 task.start_step("write")                         # before the work
 task.finish_step("write", ok=True, result="done", next_action="test")
 task.record_approval("git push")

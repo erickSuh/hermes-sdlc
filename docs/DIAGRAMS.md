@@ -78,4 +78,4 @@ sequenceDiagram
     end
 ```
 
-Whether this request reaches Slack from a background worker is still to be tested (M3).
+Whether this request reaches Slack from a `delegate_task` sub-agent is still to be tested (M3).

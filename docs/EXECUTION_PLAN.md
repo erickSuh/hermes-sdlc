@@ -1,4 +1,4 @@
-# Execution plan (version 0.5.0)
+# Execution plan (version 0.6.0)
 
 "You" means a human step, because it involves accounts, keys or installing software.
 
@@ -39,17 +39,17 @@ For testing, M2.1 and M2.5 are deferred: run on your own user with `hermes gatew
 
 | Step | Who | Depends on | Done when |
 |---|---|---|---|
-| M3.1 Small plugin: `pre_tool_call` asks approval for a harmless marker command | agent writes, you install | M2.5 | Approval works in a Slack chat |
-| M3.2 Run the same command from a Kanban worker (`hermes kanban init`, `hermes kanban create ... --assignee <profile>`) | you | M3.1 | The request reaches Slack, and deny really blocks |
+| M3.1 Small plugin: `pre_tool_call` asks approval for a harmless marker command | agent writes, you install | M2.4 | Approval works in a Slack chat |
+| M3.2 Run the same command from a `delegate_task` sub-agent | you | M3.1 | The request reaches your Slack chat, and deny really blocks |
 
-If M3.2 fails: the worker marks its card blocked, the pipeline posts the question to Slack, and you unblock it. Decide this before M4.
+If M3.2 fails: sub-agents do no risky actions. They return the command, and the main agent runs it so you are asked.
 
 ## M4. Foundations (3 parallel lanes)
 
 | Step | Lane | Depends on | Files | Done when |
 |---|---|---|---|---|
 | M4.A State store | A | M3 | `plugin/sdlc/state.py` | Tests: atomic write, resume, attempt counter |
-| M4.B Profiles `planner`, `plan-judge`, `coder`, `code-judge` | B | M3 | `profiles/` | Each answers with its own model; judges are read-only |
+| M4.B Judge setup: briefing and verdict schema for both judges, and a way to give them their own model | B | M3 | `plugin/sdlc/judges/` | Each judge returns a valid verdict; its model is recorded |
 | M4.C Guard rules for Gate 2 | C | M3 | `plugin/sdlc/guard.py` | Tests: risky calls ask, broken guard blocks |
 
 ## M5. Plan loop and Gate 1
@@ -65,7 +65,7 @@ If M3.2 fails: the worker marks its card blocked, the pipeline posts the questio
 
 | Step | Depends on | Done when |
 |---|---|---|
-| M6.1 Plan becomes Kanban cards with parents and worktrees | M5.4, M4.C | Two independent steps run at the same time |
+| M6.1 Each wave becomes one `delegate_task` batch with worktrees | M5.4, M4.C | Two independent steps run at the same time; a restart is detected and not rerun blindly |
 | M6.2 Merge lanes | M6.1 | A conflict stops and reports |
 
 ## M7. Code judge and report

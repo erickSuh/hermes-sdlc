@@ -1,4 +1,4 @@
-# Design (version 0.5.0)
+# Design (version 0.6.0)
 
 The rules the pipeline must follow. This is the target: for what works today, see the [README](../README.md#what-works-today).
 
@@ -44,14 +44,24 @@ Each step has `id`, `depends_on`, `files`, `done_when`. Two steps run in paralle
 
 ## Judges
 
-- Separate Hermes profiles, a different model from the planner and coder, read-only, fresh context.
+- Each judge is a new `delegate_task` sub-agent with a fresh context. It gets only what the call gives it.
+- It is told to change nothing. Hermes cannot limit one sub-agent's tools, so this is an instruction, not a lock.
+- Goal: a different model from the planner and coder. Not solved yet: `delegation.model` is one setting for all sub-agents (see Open questions in `STATE.md`).
+- The verdict is requested with `output_schema`.
 - Verdict per criterion: `{"verdict": "pass|fail", "criteria": [{"id": "", "result": "pass|fail", "comment": ""}]}`.
 - A missing or unreadable verdict counts as fail.
-- Up to 2 revisions. Code counts them, not a prompt.
+- Up to 2 revisions. Code counts them, not a prompt (until connected, the working rules ask for it).
+- A new plan version (after your comments, or a change during the work) is judged again, with its own limit of 2 revisions.
 - Plan still failing: goes to Gate 1 with the open comments.
 - Code still failing: the task stops and asks the human. Nothing is pushed.
 - Code judge criteria: correctness, security (including secrets), tests, scope.
 - Tasks that produce no code skip the code judge.
+
+## Parallel execution
+
+- Independent steps run as one `delegate_task` batch, with `delegation.worktree_isolation: true` for code.
+- `delegate_task` runs in the background and does not survive a restart: a child that was running is "unknown". The task `STATE.md` is what allows continuing, after checking what the child changed.
+- Kanban workers are not used: they run unattended, so an approval request from one is refused instead of reaching Slack.
 
 ## Gates
 
@@ -67,7 +77,7 @@ Each step has `id`, `depends_on`, `files`, `done_when`. Two steps run in paralle
 - Written by code, atomically (temporary file, then rename).
 - Read before every action; written before (`started`) and after (result, next action) every step.
 - Holds: version, task, criteria, approved plan, step status, judge attempts used, approvals, next action. No secrets.
-- On resume, compare with Git, the Kanban board and files before running anything.
+- On resume, compare with Git, running sub-agents and files before running anything.
 - An approval covers one action once. It is not reused after a resume if the action changed.
 
 ## Secrets

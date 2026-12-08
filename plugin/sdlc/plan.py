@@ -1,7 +1,9 @@
 """Check a plan and group its steps into waves that are safe to run in parallel."""
 import posixpath
+import re
 
 REQUIRED = ("id", "depends_on", "files", "done_when")
+STEP_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")  # same rule as state.TASK_ID
 
 
 class PlanError(Exception):
@@ -30,8 +32,10 @@ def validate(steps):
         missing = [key for key in REQUIRED if not isinstance(step, dict) or key not in step]
         if missing:
             raise PlanError(f"step is missing {missing}")
-        if not isinstance(step["id"], str) or not step["id"] or step["id"] in by_id:
-            raise PlanError(f"missing or repeated step id: {step['id']!r}")
+        if not isinstance(step["id"], str) or not STEP_ID.fullmatch(step["id"]):
+            raise PlanError(f"step id may use only letters, digits, _ and -: {step['id']!r}")
+        if step["id"] in by_id:
+            raise PlanError(f"repeated step id: {step['id']!r}")
         if not isinstance(step["depends_on"], list) or not isinstance(step["files"], list):
             raise PlanError(f"{step['id']}: depends_on and files must be lists")
         if not str(step["done_when"]).strip():

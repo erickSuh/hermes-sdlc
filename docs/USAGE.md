@@ -23,12 +23,13 @@ These steps apply after you [turn on the working rules](GETTING_STARTED.md#5-tur
 
 | Step | Hermes | You |
 |---|---|---|
-| 1 | Sends `plan-v1.md` | Read it |
+| 1 | Writes the plan, has a sub-agent judge it (up to 2 revisions), sends `plan-v1.md` | Read it |
 | 2 | Waits | Reply `implement`, or write comments |
-| 3 | Does the work. If the plan changes, sends `plan-v2.md` and waits again | Reply again |
-| 4 | Sends `evidence.md`, with screenshots for web results | Check each criterion |
+| 3 | Does the work, in parallel where safe. If the plan changes, sends `plan-v2.md` and waits again | Reply again |
+| 4 | If code changed, has a second sub-agent judge it | Nothing |
+| 5 | Sends `evidence.md` with the version, and screenshots for web results | Check each criterion |
 
-Files are saved on your Mac in `~/sdlc-out/<task-name>/`.
+Files are saved on your Mac in `~/sdlc-out/<task-name>/`, including a `STATE.md`. After a lost session, ask: `Continue the task <task-name>. Read its STATE.md first.`
 
 Questions and read-only lookups need no plan.
 

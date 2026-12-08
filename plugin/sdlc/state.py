@@ -13,7 +13,9 @@ import tempfile
 
 DEFAULT_ROOT = pathlib.Path.home() / "sdlc" / "runs"
 TASK_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
-BLOCK = re.compile(r"^```json\n(.*?)\n```$", re.S | re.M)
+# The data block is always written last. json.dumps never emits a raw newline inside
+# a string, so the last marker in the file is the real one.
+MARKER = "\n## Data\n```json\n"
 # A safety net for obvious secrets, not a full scanner.
 SECRET = re.compile(
     r"xox[abposr]-[A-Za-z0-9-]{10,}|xapp-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,}"
@@ -23,6 +25,16 @@ SECRET = re.compile(
 
 class StateError(Exception):
     """The state cannot be trusted or the change is not allowed. Stop and ask."""
+
+
+def _line(value):
+    """Values shown above the data block stay on one line."""
+    return " ".join(str(value).split())
+
+
+def _check_step_id(step_id):
+    if not isinstance(step_id, str) or not TASK_ID.fullmatch(step_id):
+        raise StateError(f"invalid step id: {step_id!r}")
 
 
 def _now():
@@ -52,9 +64,12 @@ class TaskState:
 
     def load(self):
         try:
-            match = BLOCK.search(self.path.read_text(encoding="utf-8"))
-            return json.loads(match.group(1))
-        except (OSError, AttributeError, ValueError) as error:
+            _, marker, tail = self.path.read_text(encoding="utf-8").rpartition(MARKER)
+            body = tail.rstrip()
+            if not marker or not body.endswith("\n```"):
+                raise ValueError("no data block at the end of the file")
+            return json.loads(body[:-4])
+        except (OSError, ValueError) as error:
             raise StateError(f"cannot read {self.path}: {error}") from error
 
     @contextlib.contextmanager
@@ -78,12 +93,12 @@ class TaskState:
         body = json.dumps(data, indent=2, ensure_ascii=False)
         if SECRET.search(body):
             raise StateError("refusing to write something that looks like a secret")
-        steps = "\n".join(f"- {key}: {value['status']}" for key, value in data["steps"].items())
+        steps = "\n".join(f"- {_line(key)}: {_line(value['status'])}" for key, value in data["steps"].items())
         # json.dumps escapes newlines, so no value can close the JSON block early.
         text = (
             f"# Task {data['task_id']}\n\n"
-            f"- Version: {data['version']}\n- Updated: {data['updated']}\n"
-            f"- Next action: {' '.join(str(data['next_action']).split())}\n\n"
+            f"- Version: {_line(data['version'])}\n- Updated: {data['updated']}\n"
+            f"- Next action: {_line(data['next_action'])}\n\n"
             f"## Steps\n{steps or '- (none yet)'}\n\n"
             f"## Data\n```json\n{body}\n```\n"
         )
@@ -102,6 +117,7 @@ class TaskState:
 
     def start_step(self, step_id):
         """Record the step BEFORE running it."""
+        _check_step_id(step_id)
         with self.update() as data:
             status = data["steps"].get(step_id, {}).get("status")
             if status in ("started", "done"):

@@ -1,6 +1,6 @@
 # Hermes SDLC
 
-**Version 0.5.0** · early build
+**Version 0.6.0** · early build
 
 Send a task from Slack and let an AI agent do it on your Mac: write code, handle computer chores or use the web. You approve the plan before anything changes, and you get proof that it was tested.
 
@@ -12,10 +12,10 @@ Built on [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Re
 |---|---|
 | Chat with Hermes from Slack | Working |
 | Hermes browses the web with its own browser | Hermes answered a first "open the browser" request; page loading not yet confirmed |
-| Plan file, then approval, then testing evidence | Written as instructions to the model ([`hermes/soul-rules.md`](hermes/soul-rules.md)); not yet tried, not enforced |
+| Plan, judges, approval, parallel work, checkpoints, evidence | Written as instructions to the model ([`hermes/soul-rules.md`](hermes/soul-rules.md)); not yet tried, not enforced |
 | Task state, plan checker, judge review loop | Code and tests written; not connected to Hermes |
 | Approval gate for risky actions | Test plugin written; not yet tried in Hermes |
-| Judges, parallel lanes, merge, report | Not built yet |
+| The same steps enforced by code | Not built yet |
 
 `STATE.md` always has the latest position.
 
@@ -59,6 +59,7 @@ Full rules are in [Design](docs/DESIGN.md).
 | [Diagrams](docs/DIAGRAMS.md) | See the flow and the parts |
 | [Development](docs/DEVELOPMENT.md) | Change the code, run tests |
 | [Execution plan](docs/EXECUTION_PLAN.md) | See what comes next |
+| [Review](docs/REVIEW.md) | See problems found on 2026-12-08 and what was fixed |
 
 ## Safety in one paragraph
 

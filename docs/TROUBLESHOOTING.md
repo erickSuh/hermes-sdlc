@@ -24,6 +24,7 @@
 
 | Problem | Try |
 |---|---|
+| Install script says `SOUL.md does not exist yet` | Run `hermes chat` once, exit, then run the script again |
 | Hermes does not send a plan | Run `scripts/install.sh --with-rules`, restart, send `/new` |
 | A file shows as a path, not an attachment | Ask Hermes to reply with the full path on its own line, without backticks |
 

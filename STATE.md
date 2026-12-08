@@ -1,6 +1,6 @@
 # Build state
 
-- Project version: 0.5.0
+- Project version: 0.6.0
 - Updated: 2026-12-08
 - Current milestone: M2 (Hermes and Slack)
 
@@ -16,13 +16,16 @@
 - M2.2 to M2.4: Hermes running, Slack app installed in Erick Workspace, gateway in the foreground; DM "open my browser" answered (2026-12-08). Seen: `browser.supervisor` CDP connect warnings, cause not confirmed
 - Design 0.5.0: plan file and approval before implementing, testing evidence by default. Interim rules in `hermes/soul-rules.md`; not yet tried in Hermes
 - Documentation rewrite: README, getting started, usage, troubleshooting, security, development (links and code examples checked)
+- Independent review saved in `docs/REVIEW.md`
+- 0.6.0: review findings H1, H3, H4 fixed (19 tests pass; installer dry-run with stand-ins only); plan moved to `delegate_task`. Open: M1, M2, M3, M4, L1, L2
 
 ## Started, no result yet
 - (none)
 
 ## Next action
-- Erick: `scripts/install.sh --with-rules`, restart gateway, `/new`, try one small task
+- Erick: `hermes config set approvals.mode manual`, then `scripts/install.sh --with-rules`, restart gateway, `/new`, try one small task
 - M3 tests in `spike/README.md`
+- Before writing more pipeline code, try Hermes built-ins (`/goal`, `/review`) and note the real gaps (review M3)
 
 ## Notes for later
 - M4.C guard must block the agent from writing under `~/sdlc/`, or it could reset its own review count or add approvals
@@ -33,11 +36,13 @@
 - Control: Slack (Socket Mode)
 - Approvals: plan (Gate 1) and risky actions (Gate 2)
 - 2026-12-08: every plan version is sent as a file and approved before implementing; testing evidence is sent by default
-- Judge limit: up to 2 revisions, so at most 3 reviews
+- Judge limit: up to 2 revisions, so at most 3 reviews, counted per plan version sent to Erick
+- 2026-12-08: parallel work uses `delegate_task`, not Kanban (Kanban workers cannot ask for approval)
 
 - Testing phase (2026-12-08): Hermes runs on Erick's own macOS user, only for harmless tests, gateway stopped afterwards. M2.1 (separate user) and M2.5 are deferred and must be done before real tasks (M6)
 - 2026-12-08: keep Hermes (not Claude Code), because local LLMs are planned for later. Do not hard-code a provider or model in the pipeline
 
 ## Open questions
-- Does an approval request from a Kanban worker reach Slack? (M3)
+- Does the approval from our hook reach Slack from a `delegate_task` sub-agent? (M3.2)
+- How to give judges a different model: `delegation.model` is shared by all sub-agents (options: `profile_routes` from the advanced-delegation plugin, or `/review` with `auxiliary.review`)
 - Which Claude models for planner/coder and for the judges?

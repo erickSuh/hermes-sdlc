@@ -88,21 +88,49 @@ else
 fi
 
 echo "4. Safety settings"
+# Prints approvals.mode from a Hermes config file, or nothing if it is not clearly set.
+approvals_mode() {
+  [ -f "$1" ] || return 0
+  awk '
+    /^[^ \t#]/ { inside = 0 }
+    /^approvals:[ \t]*(#.*)?$/ { inside = 1; indent = 0; mode = ""; next }
+    /^approvals:/ { mode = "" }
+    inside && /^[ \t]+[^ \t#]/ {
+      match($0, /^[ \t]+/)
+      if (!indent) indent = RLENGTH
+      if (RLENGTH == indent && $1 == "mode:") { mode = $2; gsub(/["\047]/, "", mode) }
+    }
+    END { print mode }' "$1"
+}
+
 [ -z "${HERMES_YOLO_MODE:-}" ] || todo "unset HERMES_YOLO_MODE: it skips approvals"
-if [ -f "$HERMES_DIR/config.yaml" ] && awk '
-    /^[^ #]/ { inside = ($1 == "approvals:") }
-    inside && $1 == "mode:" && $2 ~ /off/ { found = 1 }
-    END { exit !found }' "$HERMES_DIR/config.yaml"; then
-  todo "approvals.mode is off in $HERMES_DIR/config.yaml: set it to manual"
+if ! command -v hermes >/dev/null 2>&1; then
+  todo "after installing Hermes, run this again to check approvals"
 else
-  ok "approvals are not switched off in the config file"
+  if [ "$(approvals_mode "$HERMES_DIR/config.yaml")" != "manual" ] &&
+      confirm "Set approvals.mode to manual? (Hermes defaults to smart, which approves some commands itself)"; then
+    hermes config set approvals.mode manual
+  fi
+  if [ "$(approvals_mode "$HERMES_DIR/config.yaml")" = "manual" ]; then
+    ok "approvals.mode is manual"
+  else
+    todo "run: hermes config set approvals.mode manual"
+  fi
+  for config in "$HERMES_DIR"/profiles/*/config.yaml; do
+    [ -f "$config" ] || continue
+    name="$(basename "$(dirname "$config")")"
+    [ "$(approvals_mode "$config")" = "manual" ] || todo "run: hermes -p $name config set approvals.mode manual"
+  done
 fi
 if [ -f "$HERMES_DIR/.env" ]; then
-  if [ "$CHECK" -eq 0 ]; then
+  # shellcheck disable=SC2012
+  if [ "$(ls -lL "$HERMES_DIR/.env" | cut -c5-10)" = "------" ]; then
+    ok ".env is readable only by you"
+  elif confirm "Make ~/.hermes/.env readable only by you?"; then
     chmod 600 "$HERMES_DIR/.env"
     ok ".env is readable only by you"
   else
-    ok ".env exists"
+    todo "chmod 600 ~/.hermes/.env"
   fi
 else
   todo "run: hermes setup (enter your keys there, never in this project)"
@@ -123,20 +151,20 @@ if [ "$SPIKE" -eq 1 ]; then
 fi
 
 if [ "$RULES" -eq 1 ]; then
-  echo "6. Working rules (plan approval and testing evidence)"
+  echo "6. Working rules (plan, judges, approval, evidence)"
   soul="$HERMES_DIR/SOUL.md"
-  if confirm "Add or update the rules in $soul?"; then
-    mkdir -p "$HERMES_DIR"
-    touch "$soul"
-    if grep -q "sdlc-rules:start" "$soul" && ! grep -q "sdlc-rules:end" "$soul"; then
-      todo "$soul has a broken rules block; fix it by hand"
-    else
-      cp "$soul" "$soul.bak"
-      # keep everything outside the old block, then append the current one
-      awk '/sdlc-rules:start/ {skip=1} !skip {print} /sdlc-rules:end/ {skip=0}' "$soul.bak" > "$soul"
-      cat "$REPO/hermes/soul-rules.md" >> "$soul"
-      ok "rules added (previous file saved as SOUL.md.bak); restart the gateway"
-    fi
+  if [ ! -f "$soul" ]; then
+    # A file holding only the rules would replace Hermes' default identity.
+    todo "$soul does not exist yet: run 'hermes chat' once, then run this again"
+  elif grep -q "sdlc-rules:start" "$soul" && ! grep -q "sdlc-rules:end" "$soul"; then
+    todo "$soul has a broken rules block; fix it by hand"
+  elif confirm "Add or update the rules in $soul?"; then
+    backup="$soul.bak.$(date +%Y%m%d-%H%M%S)"
+    cp "$soul" "$backup"
+    # keep everything outside the old block, then append the current one
+    awk '/sdlc-rules:start/ {skip=1} !skip {print} /sdlc-rules:end/ {skip=0}' "$backup" > "$soul"
+    cat "$REPO/hermes/soul-rules.md" >> "$soul"
+    ok "rules added (previous file saved as $(basename "$backup")); restart the gateway"
   else
     todo "rules not added"
   fi

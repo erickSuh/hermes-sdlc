@@ -25,8 +25,9 @@ Before any real task (milestone M6):
 
 ## Approvals
 
-- Keep `approvals.mode` on `manual`. Never use `--yolo` or `HERMES_YOLO_MODE`.
-- Remove `/yolo` and `/approvals` from the Slack app.
+- Set `approvals.mode` to `manual` (Hermes defaults to `smart`). Never use `--yolo` or `HERMES_YOLO_MODE`.
+- Do not use Kanban workers for risky work: their approval requests are refused, not sent to you.
+- Remove `/yolo` and `/approvals` from the Slack app. Typed `!yolo` still works, so never send it.
 - Allow only your own Slack member ID.
 
 ## What is not enforced yet
@@ -34,6 +35,7 @@ Before any real task (milestone M6):
 | Protection | Today |
 |---|---|
 | Plan approval before changes | An instruction to the model |
+| Judges being read-only | An instruction to the model |
 | Approval for risky actions | Hermes' own dangerous-command prompts only; the SDLC guard is not built |
 | Blocking changes to approval settings | In the test plugin `sdlc-spike` only, and only for obvious commands |
 
