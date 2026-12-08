@@ -1,16 +1,24 @@
 # Getting started
 
-**What works today:** setting up Hermes, talking to it from Slack, and testing the approval gate. The SDLC pipeline itself (plan, judges, parallel lanes) is not connected to Hermes yet. See `STATE.md`.
+This takes you from a clean Mac to a Hermes agent that answers you in Slack.
 
-Diagrams: [DIAGRAMS.md](DIAGRAMS.md)
+1. [Install](#1-install)
+2. [Connect Claude](#2-connect-claude)
+3. [Connect Slack](#3-connect-slack)
+4. [Run it](#4-run-it)
+5. [Turn on the working rules](#5-turn-on-the-working-rules)
+6. [Test the approval gate](#6-test-the-approval-gate)
 
 ## Before you start
 
-- A Mac with git and [Homebrew](https://brew.sh)
-- An Anthropic API key (platform.claude.com), with a spending limit
-- A personal Slack workspace where you can install an app
+| You need | Notes |
+|---|---|
+| A Mac with git | `xcode-select --install` if git is missing |
+| [Homebrew](https://brew.sh) | Used to install `gitleaks` |
+| An Anthropic API key | From platform.claude.com. Set a spending limit |
+| Your own Slack workspace | Do not use a company or shared workspace: this bot can run commands on your Mac |
 
-While testing on your own macOS user, the agent can reach your files and keys. Give it harmless tasks only.
+While you test on your own macOS user, the agent can reach your files and keys. Give it harmless tasks only.
 
 ## 1. Install
 
@@ -23,6 +31,15 @@ scripts/install.sh            # asks before each change
 
 If you already have the folder, skip the clone.
 
+The script installs `gitleaks`, turns on the secret-scanning git hooks, and offers to download the Hermes installer so you can read it before running it. It never asks for or stores keys. Lines marked `[todo]` are what is left.
+
+| Option | Effect |
+|---|---|
+| `--check` | Report only |
+| `--with-rules` | Also add the working rules (step 5) |
+| `--with-spike` | Also install the approval test plugin (step 6) |
+| `--help` | Show the options |
+
 ## 2. Connect Claude
 
 ```bash
@@ -32,61 +49,80 @@ hermes doctor
 hermes chat
 ```
 
-After one message, check that the usage appears in the Anthropic Console.
+Send one message, then check that the usage appears in the Anthropic Console.
 
 ## 3. Connect Slack
 
-1. Run `hermes slack manifest --agent-view --write`.
-2. At api.slack.com/apps, create an app from that manifest and install it.
-3. Enable Socket Mode and create an app-level token with `connections:write`.
-4. Add these to `~/.hermes/.env` (names are in `.env.example`):
-   - `SLACK_BOT_TOKEN`
-   - `SLACK_APP_TOKEN`
-   - `SLACK_ALLOWED_USERS` (your Slack member ID only)
+### 3.1 Create the app
 
-## 4. Run
+```bash
+hermes slack manifest --agent-view --write
+pbcopy < ~/.hermes/slack-manifest.json    # copies it to the clipboard
+```
+
+1. Open https://api.slack.com/apps and choose **Create an App**, then **Paste a manifest**.
+2. Select your own workspace. This cannot be changed later.
+3. Replace the example text with your manifest (**Cmd+A**, **Cmd+V**), then **Next** and **Create**.
+4. In the left menu, open **Install App** and install it to your workspace.
+5. Open **Socket Mode** and check that it is on.
+
+Recommended: in **App Manifest**, delete the `/yolo` and `/approvals` commands and save. They can switch approval prompts off from Slack. Whether Hermes still accepts them as typed text has not been tested.
+
+### 3.2 Collect three values
+
+| Setting | Starts with | Where to find it |
+|---|---|---|
+| `SLACK_APP_TOKEN` | `xapp-` | App settings, **Basic Information** → **App-Level Tokens** → **Generate**, with scope `connections:write` |
+| `SLACK_BOT_TOKEN` | `xoxb-` | App settings, **Install App** → **Bot User OAuth Token** |
+| `SLACK_ALLOWED_USERS` | `U` | In Slack: your picture (bottom left) → **Profile** → **⋮** → **Copy member ID** |
+
+### 3.3 Save them
+
+```bash
+nano ~/.hermes/.env
+```
+
+Add or edit these lines, without `#` in front:
+
+```
+SLACK_APP_TOKEN=xapp-...
+SLACK_BOT_TOKEN=xoxb-...
+SLACK_ALLOWED_USERS=U...
+```
+
+Save with **Ctrl+O**, **Enter**, then exit with **Ctrl+X**. Never paste this file or the tokens into a chat.
+
+## 4. Run it
 
 ```bash
 hermes gateway      # keep this window open; Ctrl+C stops it
 ```
 
-Send the bot a direct message. It should answer you and nobody else.
+In Slack, open **Hermes** under **Direct messages** and send `Hello`. The reply may arrive inside a thread.
 
-## 5. Test the approval gate (M3)
+- It should answer you and nobody else.
+- The first reply may say no home channel is set. This is optional: send `/hermes sethome` to receive scheduled results in that chat.
+
+## 5. Turn on the working rules
+
+Stop the gateway, then:
+
+```bash
+scripts/install.sh --with-rules
+hermes gateway
+```
+
+Send `/new` in Slack to start a fresh session. See [Using Hermes](USAGE.md) for what to expect.
+
+## 6. Test the approval gate
 
 ```bash
 scripts/install.sh --with-spike
 ```
 
-Restart the gateway, then follow [spike/README.md](../spike/README.md).
+Restart the gateway, then follow [spike/README.md](../spike/README.md). This test decides how the approval gate will be built.
 
-## 6. Working rules
+## Next
 
-```bash
-scripts/install.sh --with-rules
-```
-
-Restart the gateway and send `/new` in Slack. Hermes should then send a plan file and wait for `implement` before changing anything, and send testing evidence. These are instructions to the model, not an enforced gate.
-
-## Working on this project
-
-```bash
-python3 -m unittest discover -s tests
-```
-
-Read `STATE.md` before changing anything. Rules for agents are in `AGENTS.md`.
-
-## Safety rules
-
-- Keep `approvals.mode` on `manual`. Never use `--yolo`.
-- Keys go in `~/.hermes/.env`, never in this folder or in a chat.
-- If a key is committed, revoke it first.
-
-## If something fails
-
-| Problem | Try |
-|---|---|
-| `hermes: command not found` | Open a new Terminal window |
-| Bot does not answer | Check both Slack tokens and your member ID, then restart the gateway |
-| Commit is blocked | Read the `gitleaks` message. Remove the secret; do not skip the hook |
-| No approval request appears | Check `approvals.mode` and `hermes plugins list` |
+- [Using Hermes](USAGE.md)
+- [Troubleshooting](TROUBLESHOOTING.md)

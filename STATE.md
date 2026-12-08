@@ -15,6 +15,7 @@
 - Startup guide, diagrams and `scripts/install.sh` (dry runs with stand-in commands only; not yet run on the Mac)
 - M2.2 to M2.4: Hermes running, Slack app installed in Erick Workspace, gateway in the foreground; DM "open my browser" answered (2026-12-08). Seen: `browser.supervisor` CDP connect warnings, cause not confirmed
 - Design 0.5.0: plan file and approval before implementing, testing evidence by default. Interim rules in `hermes/soul-rules.md`; not yet tried in Hermes
+- Documentation rewrite: README, getting started, usage, troubleshooting, security, development (links and code examples checked)
 
 ## Started, no result yet
 - (none)

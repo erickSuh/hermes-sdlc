@@ -1,28 +1,65 @@
 # Hermes SDLC
 
-**Version 0.5.0** (early build: core pieces written, not yet connected to Hermes)
+**Version 0.5.0** · early build
 
-A Slack-controlled software development life cycle that runs tasks on a Mac with [Hermes Agent](https://github.com/NousResearch/hermes-agent): code, computer chores and web tasks.
+Send a task from Slack and let an AI agent do it on your Mac: write code, handle computer chores or use the web. You approve the plan before anything changes, and you get proof that it was tested.
 
-Flow: intake, plan, plan judge, Gate 1 (human), parallel execution with Gate 2 (human, risky actions), merge, code judge, verify and report.
+Built on [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research.
 
-| File | What it holds |
+## What works today
+
+| Capability | Status |
 |---|---|
-| `STATE.md` | Where the build is. Read it first. |
-| `docs/GETTING_STARTED.md` | Install, connect and run |
-| `hermes/soul-rules.md` | Working rules for Hermes: plan approval, testing evidence |
-| `docs/DIAGRAMS.md` | Pipeline, components, checkpoints, approval gate |
-| `scripts/install.sh` | macOS setup (`--check` changes nothing) |
-| `docs/DESIGN.md` | The rules of the pipeline |
-| `docs/EXECUTION_PLAN.md` | Milestones, steps and parallel lanes |
-| `AGENTS.md` | Rules for any agent working in this repo |
-| `.env.example` | Names of the settings, with no values |
+| Chat with Hermes from Slack | Working |
+| Hermes browses the web with its own browser | Hermes answered a first "open the browser" request; page loading not yet confirmed |
+| Plan file, then approval, then testing evidence | Written as instructions to the model ([`hermes/soul-rules.md`](hermes/soul-rules.md)); not yet tried, not enforced |
+| Task state, plan checker, judge review loop | Code and tests written; not connected to Hermes |
+| Approval gate for risky actions | Test plugin written; not yet tried in Hermes |
+| Judges, parallel lanes, merge, report | Not built yet |
 
-## First setup in a clone
+`STATE.md` always has the latest position.
+
+## Quick start
+
+You need a Mac, [Homebrew](https://brew.sh), an Anthropic API key and a Slack workspace of your own.
 
 ```bash
-brew install gitleaks
-git config core.hooksPath .githooks
+git clone git@github.com:erickSuh/hermes-sdlc.git
+cd hermes-sdlc
+scripts/install.sh --check    # report only, changes nothing
+scripts/install.sh            # asks before each change
 ```
 
-Never commit keys, tokens, passwords, browser profiles, run logs or per-task state.
+Then follow [Getting started](docs/GETTING_STARTED.md) to connect Claude and Slack.
+
+## How it will work
+
+```mermaid
+flowchart LR
+    A[Slack task] --> B[Plan] --> C{Plan judge} --> D{You approve}
+    D --> E[Do the work<br/>in parallel] --> F{Code judge} --> G[Report and evidence]
+```
+
+- **Two judges** check the plan against your criteria, then the code. Each allows up to 2 revisions.
+- **Gate 1:** you get the plan as a file and reply `implement`.
+- **Gate 2:** risky actions (delete, push, send, pay, install) wait for your approval.
+- **Checkpoints:** every step is written to a `STATE.md`, so a lost session can continue.
+
+Full rules are in [Design](docs/DESIGN.md).
+
+## Documentation
+
+| Read this | When you want to |
+|---|---|
+| [Getting started](docs/GETTING_STARTED.md) | Install, connect Claude and Slack, and run |
+| [Using Hermes](docs/USAGE.md) | Give it tasks, approve plans, stop it |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Fix a problem or understand a warning |
+| [Security](docs/SECURITY.md) | Know what the agent can reach and how to protect keys |
+| [Design](docs/DESIGN.md) | Understand the pipeline rules |
+| [Diagrams](docs/DIAGRAMS.md) | See the flow and the parts |
+| [Development](docs/DEVELOPMENT.md) | Change the code, run tests |
+| [Execution plan](docs/EXECUTION_PLAN.md) | See what comes next |
+
+## Safety in one paragraph
+
+This is a test setup: Hermes runs as your own macOS user, so it can reach your files and keys. Give it harmless tasks only, stop it with **Ctrl+C** when you finish, keep approvals on, and never put keys in this repository or in a chat. Details are in [Security](docs/SECURITY.md).

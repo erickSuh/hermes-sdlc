@@ -1,5 +1,17 @@
 # Design (version 0.5.0)
 
+The rules the pipeline must follow. This is the target: for what works today, see the [README](../README.md#what-works-today).
+
+## Words used here
+
+| Word | Means |
+|---|---|
+| Task | One request sent from Slack |
+| Acceptance criteria | Short checks that say the task is done |
+| Judge | A second agent that reviews and cannot change anything |
+| Gate | A point where the work waits for the human |
+| Lane | Work that can run at the same time as other work |
+
 ## Flow
 
 | Stage | Does | Leaves by |

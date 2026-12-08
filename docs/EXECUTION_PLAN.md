@@ -2,6 +2,17 @@
 
 "You" means a human step, because it involves accounts, keys or installing software.
 
+## Progress
+
+| Milestone | Status |
+|---|---|
+| M1 Repository and safety | Done |
+| M2 Hermes and Slack | Working in test mode; M2.1 and M2.5 deferred |
+| M3 Approval spike | Plugin written; tests not run |
+| M4 Foundations | State store written; profiles and guard not started |
+| M5 Plan loop and Gate 1 | Plan checker and judge loop written; not connected |
+| M6 to M9 | Not started |
+
 ## M1. Repository and safety
 
 | Step | Who | Depends on | Done when |
