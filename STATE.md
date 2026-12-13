@@ -1,7 +1,7 @@
 # Build state
 
-- Project version: 0.6.0
-- Updated: 2026-12-08
+- Project version: 0.7.0
+- Updated: 2026-12-12
 - Current milestone: M2 (Hermes and Slack)
 
 ## Done
@@ -18,11 +18,13 @@
 - Documentation rewrite: README, getting started, usage, troubleshooting, security, development (links and code examples checked)
 - Independent review saved in `docs/REVIEW.md`
 - 0.6.0: review findings H1, H3, H4 fixed (19 tests pass; installer dry-run with stand-ins only); plan moved to `delegate_task`. Open: M1, M2, M3, M4, L1, L2
+- 0.7.0 (2026-12-12): rule to look up Erick's knowledge base (`~/Dev/knowledge-base`, `scripts/wiki.py find`/`context`) before asking or guessing; writes only through `new research`/`propose`, with approval. Added to `hermes/soul-rules.md`; not yet installed or tried in Hermes
 
 ## Started, no result yet
 - (none)
 
 ## Next action
+- Erick: `scripts/install.sh --with-rules` to copy the 0.7.0 rules into `~/.hermes/SOUL.md`, restart the gateway, then ask in Slack "Which of my projects use Supabase?" (pass: Hermes runs `wiki.py find` and cites [[care-log]] and [[championship-sorter]]). Check whether the `wiki.py` commands ask for approval under `approvals.mode manual`
 - Erick: `hermes config set approvals.mode manual`, then `scripts/install.sh --with-rules`, restart gateway, `/new`, try one small task
 - M3 tests in `spike/README.md`
 - Before writing more pipeline code, try Hermes built-ins (`/goal`, `/review`) and note the real gaps (review M3)
@@ -31,6 +33,7 @@
 - M4.C guard must block the agent from writing under `~/sdlc/`, or it could reset its own review count or add approvals
 
 ## Decisions
+- 2026-12-12: Hermes reads Erick's knowledge base for anything about him or his projects; it never edits pages by hand (only `new research`/`propose`, with approval) and writes there in English
 - Engine: Hermes Agent. For now only Claude models, through an Anthropic API key (more providers later). Judges use a different Claude model from planner and coder
 - Computer: macOS
 - Control: Slack (Socket Mode)

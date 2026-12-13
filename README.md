@@ -1,6 +1,6 @@
 # Hermes SDLC
 
-**Version 0.6.0** · early build
+**Version 0.7.0** · early build
 
 Send a task from Slack and let an AI agent do it on your Mac: write code, handle computer chores or use the web. You approve the plan before anything changes, and you get proof that it was tested.
 
@@ -13,6 +13,7 @@ Built on [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Re
 | Chat with Hermes from Slack | Working |
 | Hermes browses the web with its own browser | Hermes answered a first "open the browser" request; page loading not yet confirmed |
 | Plan, judges, approval, parallel work, checkpoints, evidence | Written as instructions to the model ([`hermes/soul-rules.md`](hermes/soul-rules.md)); not yet tried, not enforced |
+| Look up Erick's knowledge base (`~/Dev/knowledge-base`) before asking or guessing | Written as instructions to the model ([`hermes/soul-rules.md`](hermes/soul-rules.md)); not yet tried |
 | Task state, plan checker, judge review loop | Code and tests written; not connected to Hermes |
 | Approval gate for risky actions | Test plugin written; not yet tried in Hermes |
 | The same steps enforced by code | Not built yet |
