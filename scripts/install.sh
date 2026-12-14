@@ -6,6 +6,7 @@
 #   scripts/install.sh --check      only report, change nothing
 #   scripts/install.sh --with-spike also install the M3 approval test plugin
 #   scripts/install.sh --with-rules also add the working rules to ~/.hermes/SOUL.md
+#                                   and install the dispatch-build-pipeline skill
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,7 +22,7 @@ for arg in "$@"; do
     --check) CHECK=1 ;;
     --with-spike) SPIKE=1 ;;
     --with-rules) RULES=1 ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -167,6 +168,27 @@ if [ "$RULES" -eq 1 ]; then
     ok "rules added (previous file saved as $(basename "$backup")); restart the gateway"
   else
     todo "rules not added"
+  fi
+
+  echo "7. Build skill (dispatch-build-pipeline)"
+  skill_src="$REPO/hermes/skills/dispatch-build-pipeline"
+  skill_dst="$HERMES_DIR/skills/software-development/dispatch-build-pipeline"
+  if [ -f "$skill_dst/SKILL.md" ] && diff -rq "$skill_src" "$skill_dst" >/dev/null 2>&1; then
+    ok "skill is up to date"
+  elif confirm "Install or update the skill in $skill_dst?"; then
+    if [ -d "$skill_dst" ]; then
+      # back up outside the skills folder, so Hermes does not load the old copy as a second skill
+      skill_backup="$HERMES_DIR/backups/dispatch-build-pipeline.$(date +%Y%m%d-%H%M%S)"
+      mkdir -p "$HERMES_DIR/backups"
+      cp -R "$skill_dst" "$skill_backup"
+      rm -rf "$skill_dst"
+      ok "previous skill saved as $skill_backup"
+    fi
+    mkdir -p "$(dirname "$skill_dst")"
+    cp -R "$skill_src" "$skill_dst"
+    ok "skill installed; restart the gateway"
+  else
+    todo "skill not installed"
   fi
 fi
 

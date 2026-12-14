@@ -23,13 +23,24 @@ These steps apply after you [turn on the working rules](GETTING_STARTED.md#5-tur
 
 | Step | Hermes | You |
 |---|---|---|
+| 0 | If the task is vague, sends numbered questions and waits | Reply like `Q1: 1, Q2: 2` |
 | 1 | Writes the plan, has a sub-agent judge it (up to 2 revisions), sends `plan-v1.md` | Read it |
 | 2 | Waits | Reply `implement`, or write comments |
 | 3 | Does the work, in parallel where safe. If the plan changes, sends `plan-v2.md` and waits again | Reply again |
 | 4 | If code changed, has a second sub-agent judge it | Nothing |
 | 5 | Sends `evidence.md` with the version, and screenshots for web results | Check each criterion |
 
-Files are saved on your Mac in `~/sdlc-out/<task-name>/`, including a `STATE.md`. After a lost session, ask: `Continue the task <task-name>. Read its STATE.md first.`
+### Building an app (build track)
+
+When the task builds a new app or changes one in `~/Dev/dispatch-builds`, Hermes also loads the `dispatch-build-pipeline` skill. The steps above stay the same, with these additions:
+
+- The plan is `specs/<task-name>/01-refinement-vN.md`, with acceptance criteria as Given/When/Then and a test plan.
+- After you reply `implement`: scaffold and simulator check, a test agent writes the tests and locks them with checksums, a code agent writes the code without touching them, Hermes re-runs everything itself, then checks the app by hand on iOS and Android with screenshots.
+- Every step is logged in `specs/<task-name>/log.md` and synced to the private `dispatch-builds` repo.
+
+To be sure it picks the build track, say so: `Use the build pipeline to build ...`.
+
+On the general track, files are saved on your Mac in `~/sdlc-out/<task-name>/`; on the build track, in `~/Dev/dispatch-builds/specs/<task-name>/`. Both have a `STATE.md`. After a lost session, ask: `Continue the task <task-name>. Read its STATE.md first.`
 
 Questions and read-only lookups need no plan.
 
